@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm start",
+    "dev": "concurrently \"npm run start:backend\" \"npm run start:frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "model": "^6.0.1",
+    "react": "^19.1.0",
+    "react-modal": "^3.16.3",
+    "react-toastify": "^11.0.5"
+  }
+}
