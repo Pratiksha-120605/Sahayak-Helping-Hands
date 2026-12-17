@@ -49,9 +49,10 @@
   border: none;
 }
 @media (max-width: 750px) {
-  .footer-content {
+  .footer .footer-content {
     display: flex;
     flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 35px;
   }
   .footer-copyright {

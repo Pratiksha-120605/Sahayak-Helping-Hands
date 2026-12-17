@@ -1,66 +1,147 @@
-# Helping-Hands
-🤝 Sahayak – Volunteer Matching Platform -- [Helping Hands]
+# Sahayak — Helping Hands (MERN Stack)
 
-Sahayak is a web-based platform developed during a hackathon to assist physically challenged individuals by connecting them with nearby verified volunteers, especially NSS members. The idea was born out of the need to provide real-time help to those who may struggle with mobility or daily tasks. Through this platform, beneficiaries can raise requests for help, and available volunteers nearby are notified and can respond. The system ensures secure user authentication, real-time communication, and accessibility for all types of users. This project blends social impact with technology, aiming to create an inclusive digital ecosystem for support and care.
+**Sahayak** is a single-repository MERN stack web application designed to connect differently-abled individuals (**Users**) with community **Volunteers** for timely, dignified everyday assistance. Beneficiaries can submit and track help requests, explore government support schemes, and manage their profiles, while volunteers can review open requests, manage availability, mark requests completed, earn dynamic Certificates of Appreciation, and record donation pledges.
 
-🛠 Tech Stack
+---
 
-Frontend: React.js, Tailwind CSS
+## Tech Stack
 
-Backend: Node.js, Express.js
+* **Frontend**: React 19, Vite 5, React Router v6, Tailwind CSS, DaisyUI, Axios, React Toastify, Swiper
+* **Backend**: Node.js, Express 4, Mongoose 8
+* **Database**: MongoDB Atlas
+* **Authentication & Security**: JWT (`jsonwebtoken`), `bcrypt`, role-based access middleware (`user` / `volunteer`), environment-based CORS
 
-Database: MongoDB (Mongoose ODM)
+---
 
-Version Control: Git & GitHub
+## Project Structure (Single-Repository Layout)
 
+Both frontend and backend reside at the repository root and share a unified `package.json`:
 
-🌟 Key Features
+```text
+Sahayak-Helping-Hands/
+├── assets/                          # Images, logos, and hero video
+├── components/                      # Shared React components & Volunteer Dashboard
+│   ├── Button/                      # Role selection modal CTA
+│   ├── Footer/                      # Public site footer
+│   ├── Header/                      # Home hero banner
+│   ├── Navbar/                      # Public responsive navbar
+│   ├── ui/                          # Reusable UI primitives (UIButton, Card, FormFields, Badge, Feedback)
+│   ├── VolunteerDashboard/          # Volunteer portal & subpages (Heroslider, HelpRequestPage, CertificatePage, DonationPage, LearnPage, Chatbox)
+│   ├── AboutUs.jsx
+│   ├── Contact.jsx
+│   └── ProtectedRoute.jsx           # Role-based route guard
+├── config/
+│   └── db.js                        # MongoDB Atlas connection setup
+├── context/
+│   └── AuthContext.jsx              # JWT session & role state provider
+├── controllers/                     # Express request handlers
+│   ├── contactController.js
+│   ├── donationController.js
+│   ├── requestController.js
+│   ├── userController.js
+│   └── volunteerController.js
+├── middleware/
+│   └── authMiddleware.js            # JWT verification & role authorization
+├── models/                          # Mongoose schemas
+│   ├── ContactMessage.js
+│   ├── Donation.js
+│   ├── HelpRequest.js
+│   ├── User.js
+│   └── Volunteer.js
+├── pages/                           # Public & User Dashboard pages
+│   ├── Home/Home.jsx
+│   ├── Login/LoginUser.jsx
+│   ├── Login/LoginVolunteer.jsx
+│   ├── SignUp/SignUpUser.jsx
+│   ├── SignUp/SignUpVolunteer.jsx
+│   └── UserDashboard/UserDashboard.jsx
+├── routes/                          # Express API routers
+│   ├── contactRoutes.js
+│   ├── donationRoutes.js
+│   ├── requestRoutes.js
+│   ├── userRoutes.js
+│   └── volunteerRoutes.js
+├── services/
+│   └── api.js                       # Centralized Axios client & interceptors
+├── utils/
+│   └── authHelpers.js               # Validation, normalization, JWT signing helpers
+├── App.jsx                          # Root React Router configuration
+├── main.jsx                         # React entry point
+├── index.html                       # Vite HTML entry
+├── index.css                        # Design tokens & global Tailwind styles
+├── server.js                        # Express server entry point
+├── tailwind.config.js               # Tailwind & Sahayak DaisyUI theme config
+├── vite.config.js                   # Vite configuration
+├── vercel.json                      # Vercel SPA rewrite configuration
+├── .env.example                     # Environment variable template
+├── DEPLOYMENT.md                    # Vercel, Render & MongoDB Atlas guide
+└── package.json                     # Root dependencies & scripts
+```
 
-🔐 User authentication system for both volunteers and beneficiaries
+---
 
-📝 Secure profile creation and verification
+## Local Setup & Running the App
 
-📲 Real-time help request and response system
+### 1. Clone the Repository
 
-🌐 Responsive and accessible UI/UX
+```bash
+git clone git@github.com:Pratiksha-120605/Sahayak-Helping-Hands.git
+cd Sahayak-Helping-Hands
+```
 
-🛡 Basic data privacy and protection
+### 2. Install Dependencies
 
-🧭 Intuitive dashboard for volunteers to view nearby help requests
+Install all frontend and backend dependencies from the root directory:
 
-
-⚙ How to Run the Project Locally
-
-Clone the repository:
-git clone https://github.com/your-username/sahayak.git
-
-Navigate to the project directory:
-
-cd sahayak
-
-Frontend Setup:
-
-cd client
+```bash
 npm install
-npm start
+```
 
-Backend Setup:
+### 3. Configure Environment Variables
 
-cd server
-npm install
+Create a `.env` file in the project root based on `.env.example`:
 
-Create a .env file inside the server folder with the following environment variables:
-
-MONGO_URI=your_mongodb_connection_string
+```env
 PORT=5000
-GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+MONGO_URI=mongodb+srv://<username>:<password>@<cluster-url>/<database>?retryWrites=true&w=majority
+JWT_SECRET=<replace-with-strong-random-secret>
+CLIENT_URL=http://localhost:5173
+VITE_API_URL=http://localhost:5000/api
+```
 
-Start the backend server:
+> **Note**: Never commit `.env` or real credentials to Git. `.env` is excluded via `.gitignore`.
 
-npm run dev
+### 4. Available Scripts
 
-Ensure both frontend and backend are running simultaneously.
+Run all commands from the repository root:
 
-So, this is about my Project !!
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts both backend (`node --watch server.js`) and frontend (`vite`) concurrently |
+| `npm run dev:backend` | Starts Express backend in watch mode on `http://localhost:5000` |
+| `npm run dev:frontend` | Starts Vite React dev server on `http://localhost:5173` |
+| `npm run build` | Builds the production frontend bundle into `dist/` |
+| `npm run start:backend` | Starts Express backend in production mode (`node server.js`) |
+| `npm run start:frontend` | Previews the built frontend (`vite preview`) |
 
-Pictures:
+---
+
+## Core API Endpoints
+
+| Group | Endpoint | Access |
+| :--- | :--- | :--- |
+| Health & Stats | `GET /api/health`, `GET /api/stats` | Public |
+| Users | `POST /api/users/signup`, `POST /api/users/login` | Public |
+| Users (Profile) | `GET /api/users/me`, `PUT /api/users/me` | `user` JWT |
+| Volunteers | `POST /api/volunteers/signup`, `POST /api/volunteers/login` | Public |
+| Volunteers (Profile) | `GET /api/volunteers/me`, `PUT /api/volunteers/me` | `volunteer` JWT |
+| Help Requests | `POST /api/requests`, `GET /api/requests/my` | `user` JWT |
+| Help Requests | `GET /api/requests`, `PATCH /api/requests/:id/accept`, `PATCH /api/requests/:id/complete` | `volunteer` JWT |
+| Donations | `POST /api/donations`, `GET /api/donations/my` | `volunteer` JWT |
+| Contact | `POST /api/contact` | Public |
+
+---
+
+## Deployment
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for step-by-step instructions to deploy the frontend on **Vercel**, the backend on **Render**, and the database on **MongoDB Atlas**.

@@ -1,56 +1,123 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api, { getApiErrorMessage } from "../../../services/api";
+import { Card } from "../../ui/Card";
+import Badge from "../../ui/Badge";
+import UIButton from "../../ui/UIButton";
+import { Alert, EmptyState, LoadingState } from "../../ui/Feedback";
 
 const CertificatePage = () => {
-  const [hasCertificate, setHasCertificate] = useState(false); // simulate help status
+  const [volunteer, setVolunteer] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleRedirect = () => {
-    navigate('/volunteer-dashboard/help'); // Redirect to help page
-  };
+  useEffect(() => {
+    let isMounted = true;
+    const loadProfile = async () => {
+      setLoading(true);
+      setError("");
+      try {
+        const res = await api.get("/volunteers/me");
+        if (isMounted) {
+          setVolunteer(res.data.volunteer || null);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(
+            getApiErrorMessage(err, "Failed to verify certificate status.")
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+    loadProfile();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const hasCertificate = (volunteer?.helpedCount || 0) > 0;
 
   return (
-    <div className="bg-gradient-to-b from-blue-50 via-red-100 to-blue-200 min-h-screen flex flex-col">
-      <div className="bg-red-800 text-white shadow-md text-center py-6 px-4">
-        <h1 className="text-3xl font-bold">Volunteer Certificate</h1>
-        <p className="mt-2 italic text-red-100 max-w-3xl mx-auto">
-          <b>"Helping one person might not change the whole world, but it could change the world for one person."</b>
+    <div className="sahayak-container max-w-3xl py-8 space-y-6">
+      <div className="text-center space-y-2">
+        <Badge variant="accent">Recognition</Badge>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-text">
+          Volunteer Certificate
+        </h1>
+        <p className="text-sm text-brand-muted">
+          Certificates unlock automatically once you accept or complete a
+          beneficiary help request.
         </p>
       </div>
 
-      <main className="flex-grow container mx-auto px-6 py-12 max-w-3xl">
-        <section className="bg-white rounded-xl shadow-lg p-8 text-center">
-          {hasCertificate ? (
-            <div>
-              <h2 className="text-2xl font-bold text-green-700 mb-4">Your Certificate</h2>
-              <img
-                src="https://storage.googleapis.com/a1aa/image/sample-certificate.jpg"
-                alt="Certificate"
-                className="mx-auto border border-blue-300 rounded-lg shadow-md"
-              />
-            </div>
-          ) : (
-            <div>
-              <p className="text-xl text-red-700 font-semibold mb-6">
-                You haven't helped any user yet.
-              </p>
-              <button
-                onClick={handleRedirect}
-                className="bg-blue-700 hover:bg-red-800 text-white font-bold py-3 px-6 rounded-lg shadow-md transition"
+      {loading ? (
+        <Card className="p-8">
+          <LoadingState label="Checking your volunteer impact..." />
+        </Card>
+      ) : error ? (
+        <Alert variant="error" title="Could not load certificate status">
+          {error}
+        </Alert>
+      ) : hasCertificate ? (
+        <Card className="p-6 sm:p-10 text-center">
+          <div className="border-2 border-brand-primary rounded-2xl p-6 sm:p-10 bg-gradient-to-b from-white to-emerald-50/60 space-y-4">
+            <p className="text-xs uppercase tracking-widest text-brand-primary font-bold">
+              Sahayak — Helping Hands
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-brand-text">
+              Certificate of Appreciation
+            </h2>
+            <p className="text-sm text-brand-muted">
+              This certificate is proudly presented to
+            </p>
+            <p className="text-2xl sm:text-3xl font-bold text-brand-primary">
+              {volunteer.fullName}
+            </p>
+            <p className="text-sm sm:text-base text-brand-text max-w-lg mx-auto leading-relaxed">
+              for dedicated community service in{" "}
+              <span className="font-semibold capitalize">
+                {volunteer.helpType || "volunteer support"}
+              </span>
+              , assisting{" "}
+              <span className="font-bold text-brand-primary">
+                {volunteer.helpedCount}
+              </span>{" "}
+              {volunteer.helpedCount === 1 ? "person" : "people"} (
+              {volunteer.completedCount || 0} completed).
+            </p>
+            <p className="text-xs text-brand-muted pt-2">
+              Issued on {new Date().toLocaleDateString()}
+            </p>
+            <div className="pt-4">
+              <UIButton
+                variant="primary"
+                size="md"
+                onClick={() => window.print()}
               >
-                Go to Help Page
-              </button>
+                Print Certificate
+              </UIButton>
             </div>
-          )}
-        </section>
-      </main>
-
-      <footer className="bg-red-800 text-blue-100 py-6 mt-auto">
-        <div className="container mx-auto px-6 text-center text-sm">
-          © 2024 Sahayak. All rights reserved.
-        </div>
-      </footer>
+          </div>
+        </Card>
+      ) : (
+        <EmptyState
+          title="You haven't helped any user yet."
+          description="Accept and complete a help request from a community member to earn your Volunteer Certificate."
+          action={
+            <UIButton
+              variant="primary"
+              onClick={() => navigate("/volunteer-dashboard/help")}
+            >
+              Go to Help Page
+            </UIButton>
+          }
+        />
+      )}
     </div>
   );
 };

@@ -1,7 +1,14 @@
 const mongoose = require("mongoose");
+
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
+    const mongoURI = process.env.MONGO_URI;
+
+    if (!mongoURI) {
+      throw new Error("MONGO_URI is missing. Check your .env file.");
+    }
+
+    await mongoose.connect(mongoURI);
 
     console.log("✅ MongoDB Atlas connected");
   } catch (err) {
@@ -9,4 +16,5 @@ const connectDB = async () => {
     process.exit(1);
   }
 };
+
 module.exports = connectDB;

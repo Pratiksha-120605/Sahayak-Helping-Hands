@@ -2,12 +2,17 @@ import React, { useEffect } from "react";
 
 const Chatbot = () => {
   useEffect(() => {
-    // Inject Dialogflow messenger script
-    const script = document.createElement("script");
-    script.src =
-      "https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1";
-    script.async = true;
-    document.body.appendChild(script);
+    // Inject Dialogflow messenger script once
+    const existingScript = document.querySelector(
+      'script[src*="dialogflow-console/fast/messenger"]'
+    );
+    if (!existingScript) {
+      const script = document.createElement("script");
+      script.src =
+        "https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1";
+      script.async = true;
+      document.body.appendChild(script);
+    }
 
     // Typing animation
     const observer = new MutationObserver((mutationsList) => {

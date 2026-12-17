@@ -1,163 +1,285 @@
-import React, { useState } from 'react';
-import '@fortawesome/fontawesome-free/css/all.min.css';
+import React, { useCallback, useEffect, useState } from "react";
+import { toast } from "react-toastify";
+import api, { getApiErrorMessage } from "../../../services/api";
+import { useAuth } from "../../../context/AuthContext";
+import { Card } from "../../ui/Card";
+import Badge from "../../ui/Badge";
+import UIButton from "../../ui/UIButton";
+import { FormField, Input } from "../../ui/FormFields";
+import { Alert } from "../../ui/Feedback";
 
 const DonationPage = () => {
+  const { account } = useAuth();
+  const [formData, setFormData] = useState({
+    name: account?.fullName || "",
+    email: account?.email || "",
+    amount: "",
+    paymentMethod: "",
+  });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [donations, setDonations] = useState([]);
+  const [totalAmount, setTotalAmount] = useState(0);
+  const [historyLoading, setHistoryLoading] = useState(true);
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (account) {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || account.fullName || "",
+        email: prev.email || account.email || "",
+      }));
+    }
+  }, [account]);
+
+  const fetchDonations = useCallback(async () => {
+    setHistoryLoading(true);
+    try {
+      const res = await api.get("/donations/my");
+      setDonations(res.data.donations || []);
+      setTotalAmount(res.data.totalAmount || 0);
+    } catch {
+      // History stays empty if unavailable
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDonations();
+  }, [fetchDonations]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const form = e.target;
-    const name = form.name.value.trim();
-    const email = form.email.value.trim();
-    const amount = form.amount.value.trim();
-    const paymentMethod = form['payment-method'].value;
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const amount = Number(formData.amount);
+    const paymentMethod = formData.paymentMethod;
 
     if (!name) {
-      alert('Please enter your full name.');
+      toast.error("Please enter your full name.");
       return;
     }
     if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
-      alert('Please enter a valid email address.');
+      toast.error("Please enter a valid email address.");
       return;
     }
-    if (!amount || isNaN(amount) || Number(amount) < 1) {
-      alert('Please enter a valid donation amount (minimum ₹1).');
+    if (!Number.isFinite(amount) || amount < 1) {
+      toast.error("Please enter a valid donation amount (minimum ₹1).");
       return;
     }
     if (!paymentMethod) {
-      alert('Please select a payment method.');
+      toast.error("Please select a payment method.");
       return;
     }
 
-    setTimeout(() => {
+    setSubmitting(true);
+    try {
+      await api.post("/donations", {
+        name,
+        email,
+        amount,
+        paymentMethod,
+      });
+      toast.success("Donation pledge recorded! (No live payment was processed.)");
       setSubmitted(true);
-    }, 1500);
+      setFormData((prev) => ({ ...prev, amount: "", paymentMethod: "" }));
+      await fetchDonations();
+    } catch (err) {
+      toast.error(
+        getApiErrorMessage(err, "Failed to record donation. Please try again.")
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="bg-gradient-to-b from-blue-50 via-red-100 to-blue-200 min-h-screen flex flex-col">
-      <div className="bg-red-700 text-white shadow-md text-center py-6 px-4">
-        <h1 className="text-3xl font-bold">Sahayak</h1>
-        <p className="mt-2 italic text-red-100 max-w-3xl mx-auto">
-          "The best way to find yourself is to lose yourself in the service of others." – Mahatma Gandhi
+    <div className="sahayak-container max-w-4xl py-8 space-y-8">
+      <div className="text-center space-y-2 max-w-2xl mx-auto">
+        <Badge variant="accent">Community Pledges</Badge>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-text">
+          Support Sahayak — Make a Difference Today
+        </h1>
+        <p className="text-sm sm:text-base text-brand-muted">
+          Record a donation pledge to support assistive devices, volunteer
+          outreach, and accessible community initiatives.
         </p>
       </div>
 
-      <main className="flex-grow container mx-auto px-6 py-12 max-w-4xl">
-        <section className="bg-white rounded-xl shadow-lg p-8">
-          <h2 className="text-4xl font-extrabold text-red-800 mb-6 text-center">
-            Support Sahayak - Make a Difference Today
-          </h2>
-          <p className="text-blue-700 text-center mb-10 text-lg leading-relaxed">
-            Your generous donation helps us empower communities, support volunteers, and create lasting change.
-            Choose your preferred payment method below and join us in making the world a better place.
-          </p>
-
-          {!submitted ? (
-            <form className="space-y-8" onSubmit={handleSubmit}>
-              <div>
-                <label className="block text-red-800 font-semibold mb-2" htmlFor="name">
-                  Full Name
-                </label>
-                <input
-                  className="w-full border border-blue-300 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+      <Card className="p-6 sm:p-8">
+        {!submitted ? (
+          <form className="space-y-6" onSubmit={handleSubmit}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <FormField label="Full Name" id="name" required>
+                <Input
                   id="name"
                   name="name"
                   placeholder="Your full name"
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                   required
                   type="text"
                 />
-              </div>
-              <div>
-                <label className="block text-red-800 font-semibold mb-2" htmlFor="email">
-                  Email Address
-                </label>
-                <input
-                  className="w-full border border-blue-300 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              </FormField>
+
+              <FormField label="Email Address" id="email" required>
+                <Input
                   id="email"
                   name="email"
                   placeholder="you@example.com"
+                  value={formData.email}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
                   required
                   type="email"
                 />
-              </div>
-              <div>
-                <label className="block text-red-800 font-semibold mb-2" htmlFor="amount">
-                  Donation Amount (₹)
-                </label>
-                <input
-                  className="w-full border border-blue-300 rounded-md px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  id="amount"
-                  name="amount"
-                  min="1"
-                  placeholder="Enter amount in INR"
-                  required
-                  type="number"
-                />
-              </div>
-              <div>
-                <label className="block text-red-800 font-semibold mb-4">Choose Payment Method</label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  <label className="flex items-center space-x-3 cursor-pointer border border-blue-300 rounded-lg p-4 hover:shadow-lg transition">
-                    <input className="form-radio text-blue-600" name="payment-method" type="radio" value="upi" required />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-blue-700">UPI / QR Code</span>
-                      <img
-                        className="mt-2 w-28 h-28 object-contain rounded-md border border-blue-300"
-                        src="https://storage.googleapis.com/a1aa/image/56c88e73-ad41-4b7b-46f7-9cfa0ba8b976.jpg"
-                        alt="UPI QR Code"
-                      />
-                      <small className="text-blue-600 mt-1">Scan to pay via UPI apps</small>
-                    </div>
-                  </label>
-
-                  <label className="flex items-center space-x-3 cursor-pointer border border-blue-300 rounded-lg p-4 hover:shadow-lg transition">
-                    <input className="form-radio text-blue-600" name="payment-method" type="radio" value="credit-card" />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-blue-700">Credit / Debit Card</span>
-                      <i className="fas fa-credit-card fa-3x mt-2 text-blue-600"></i>
-                      <small className="text-blue-600 mt-1">Visa, MasterCard, Amex</small>
-                    </div>
-                  </label>
-
-                  <label className="flex items-center space-x-3 cursor-pointer border border-blue-300 rounded-lg p-4 hover:shadow-lg transition">
-                    <input className="form-radio text-blue-600" name="payment-method" type="radio" value="netbanking" />
-                    <div className="flex flex-col">
-                      <span className="font-semibold text-blue-700">Net Banking</span>
-                      <i className="fas fa-university fa-3x mt-2 text-blue-600"></i>
-                      <small className="text-blue-600 mt-1">All major banks supported</small>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-red-700 hover:bg-red-800 text-white font-bold py-3 rounded-lg shadow-md transition"
-              >
-                Donate Now
-              </button>
-            </form>
-          ) : (
-            <div
-              className="mt-10 bg-blue-100 border border-blue-400 text-blue-800 rounded-lg p-6 text-center text-xl font-semibold"
-              role="alert"
-            >
-              <i className="fas fa-heart fa-2x mb-4 text-blue-600"></i>
-              <p>Thank you for your generous donation!</p>
-              <p className="mt-2 italic text-blue-700 max-w-xl mx-auto">
-                "Volunteers don’t get paid, not because they’re worthless, but because they’re priceless." – Sherry Anderson
-              </p>
+              </FormField>
             </div>
-          )}
-        </section>
-      </main>
 
-      <footer className="bg-red-700 text-red-100 py-6 mt-auto">
-        <div className="container mx-auto px-6 text-center text-sm">
-          © 2024 Sahayak. All rights reserved.
-        </div>
-      </footer>
+            <FormField label="Donation Amount (₹)" id="amount" required>
+              <Input
+                id="amount"
+                name="amount"
+                min="1"
+                placeholder="Enter amount in INR"
+                value={formData.amount}
+                onChange={(e) =>
+                  setFormData({ ...formData, amount: e.target.value })
+                }
+                required
+                type="number"
+              />
+            </FormField>
+
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-brand-text">
+                Choose Preferred Pledge Method{" "}
+                <span className="text-red-600">*</span>
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {[
+                  {
+                    value: "upi",
+                    title: "UPI / QR Code",
+                    subtitle: "Scan or pledge via UPI",
+                    required: true,
+                  },
+                  {
+                    value: "credit-card",
+                    title: "Credit / Debit Card",
+                    subtitle: "Visa, MasterCard, RuPay",
+                  },
+                  {
+                    value: "netbanking",
+                    title: "Net Banking",
+                    subtitle: "All major Indian banks",
+                  },
+                ].map((opt) => {
+                  const selected = formData.paymentMethod === opt.value;
+                  return (
+                    <label
+                      key={opt.value}
+                      className={`flex items-start gap-3 cursor-pointer rounded-xl border p-4 transition ${
+                        selected
+                          ? "border-brand-primary bg-brand-accent/35"
+                          : "border-brand-border bg-brand-bg hover:border-slate-300"
+                      }`}
+                    >
+                      <input
+                        className="mt-1 accent-emerald-700"
+                        name="payment-method"
+                        type="radio"
+                        value={opt.value}
+                        checked={selected}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            paymentMethod: e.target.value,
+                          })
+                        }
+                        required={opt.required}
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-brand-text">
+                          {opt.title}
+                        </p>
+                        <p className="text-xs text-brand-muted mt-0.5">
+                          {opt.subtitle}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            <UIButton
+              type="submit"
+              variant="primary"
+              size="lg"
+              loading={submitting}
+              className="w-full"
+            >
+              {submitting ? "Recording Pledge..." : "Record Donation Pledge"}
+            </UIButton>
+
+            <p className="text-xs text-center text-brand-muted">
+              Note: This records your donation pledge in our system. No live
+              payment gateway is currently connected.
+            </p>
+          </form>
+        ) : (
+          <div className="space-y-4">
+            <Alert
+              variant="success"
+              title="Thank you! Your donation pledge has been recorded."
+            >
+              No online payment was charged (payment gateway not connected).
+            </Alert>
+            <div className="text-center pt-2">
+              <UIButton
+                variant="outline"
+                size="md"
+                onClick={() => setSubmitted(false)}
+              >
+                Make Another Donation
+              </UIButton>
+            </div>
+          </div>
+        )}
+      </Card>
+
+      {!historyLoading && donations.length > 0 && (
+        <Card className="p-6 space-y-4">
+          <div className="flex flex-wrap justify-between items-center gap-2">
+            <h2 className="text-lg font-bold text-brand-text">
+              Your Recorded Donations
+            </h2>
+            <Badge variant="success" className="text-sm px-3 py-1">
+              Total: ₹{totalAmount}
+            </Badge>
+          </div>
+          <div className="divide-y divide-brand-border">
+            {donations.map((d) => (
+              <div
+                key={d._id}
+                className="flex justify-between items-center py-3 text-sm"
+              >
+                <span className="font-medium text-brand-text">
+                  ₹{d.amount} via {d.paymentMethod.toUpperCase()}
+                </span>
+                <span className="text-brand-muted">
+                  {new Date(d.createdAt).toLocaleDateString()}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
     </div>
   );
 };
