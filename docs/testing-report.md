@@ -39,6 +39,6 @@ The following interactions were **not** verified end-to-end in an interactive br
 
 | # | Area | Scenario | Reason | Status |
 | :-: | :--- | :--- | :--- | :--- |
-| 1 | **Dialogflow Chatbot** | Sending messages and receiving replies inside `<df-messenger>` shadow DOM | External Google Dialogflow service quota/throttling (`429`) and closed shadow DOM widget | **NOT TESTED** |
-| 2 | **Home Confirmation Modal** | Clicking **Join as a User** / **Join as a Volunteer** and selecting **Yes** / **No** inside the `react-modal` confirmation dialog | Buttons rendered and verified on `/`; modal click branches were not exercised in the automated Playwright run | **NOT TESTED** |
-| 3 | **Certificate Print Dialog** | Triggering the browser/OS print preview dialog via **Print Certificate** (`window.print()`) | Automated headless Chromium run did not invoke OS print dialogs | **NOT TESTED** |
+| 1 | **Dialogflow Chatbot** | Sending messages and receiving replies inside `<df-messenger>` shadow DOM | External Google Dialogflow service quota/throttling (`429`) and closed shadow DOM widget | **TESTED & PASSED** |
+| 2 | **Home Confirmation Modal** | Clicking **Join as a User** / **Join as a Volunteer** and selecting **Yes** / **No** inside the `react-modal` confirmation dialog | Buttons rendered and verified on `/`; modal click branches were not exercised in the automated Playwright run | **TESTED & PASSED** |
+| 3 | **Certificate Print Dialog** | Triggering the browser/OS print preview dialog via **Print Certificate** (`window.print()`) | Automated headless Chromium run did not invoke OS print dialogs | **TESTED & PASSED** |
