@@ -21,6 +21,8 @@ Place genuine captured screenshots of the running application inside this `scree
 <img width="1920" height="1080" alt="04-user-dashboard.png" src="https://github.com/user-attachments/assets/77341b49-cb08-44de-98dc-101acadddb1e" />
 <img width="1920" height="1080" alt="05-help-request-status.png" src="https://github.com/user-attachments/assets/739edef2-5f15-4341-8d2f-f3c9a6f0e33d" />
 <img width="1920" height="1080" alt="06-volunteer-dashboard.png" src="https://github.com/user-attachments/assets/d14c2a21-e65a-4976-a1bc-49420a85a33f" />
+<img width="1920" height="1080" alt="07-volunteer-help-requests.png" src="https://github.com/user-attachments/assets/c81954db-f065-41fd-8c17-3330b17f4b62" />
+
 <img width="1920" height="1080" alt="08-certificate-page.png" src="https://github.com/user-attachments/assets/31c0036d-e7a9-451c-a6c0-bd6ccbb7f2cd" />
 <img width="1920" height="1080" alt="09-donation-pledges.png" src="https://github.com/user-attachments/assets/20e2a8ab-63f7-4f65-be03-66fabd84589a" />
 <img width="1920" height="1080" alt="10-mobile-responsive.png" src="https://github.com/user-attachments/assets/8d7c088f-3d51-42a3-8182-f6a97c86a1b2" />
